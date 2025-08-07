@@ -19,14 +19,14 @@ const MainTabNavigator: React.FC = () => {
         name="HOME"
         component={HomeScreen}
         options={{
-          title: "HOME",
+          title: "Dashboard",
         }}
       />
       <Tab.Screen
         name="MORE"
         component={MoreScreen}
         options={{
-          title: "MORE",
+          title: "More",
         }}
       />
     </Tab.Navigator>

@@ -6,23 +6,40 @@ import AuthContainer from '@/components/auth/AuthContainer';
 import AppInput from '@/components/ui/AppInput';
 import AppButton from '@/components/ui/AppButton';
 import Icon from '@/components/ui/Icon';
+import { useAppDispatch, useAppSelector } from '@/store/hooks';
+import { loginAsync, clearError } from '@/store/slices/authSlice';
+import { coolifyApi } from '@/services';
 
 const loginSchema = z.object({
-  email: z.string().email('Please enter a valid email address'),
-  password: z.string().min(6, 'Password must be at least 6 characters'),
+  server_url: z.string().url('Please enter a valid server URL'),
+  api_token: z.string().min(1, 'API token is required'),
 });
 
 type LoginFormData = z.infer<typeof loginSchema>;
 
 export default function LoginScreen() {
   const navigation = useNavigation();
+  const dispatch = useAppDispatch();
+  const { isLoading, error, isAuthenticated } = useAppSelector(state => state.auth);
+
   const [formData, setFormData] = useState<LoginFormData>({
-    email: '',
-    password: '',
+    server_url: '',
+    api_token: '',
   });
   const [errors, setErrors] = useState<Partial<LoginFormData>>({});
-  const [isLoading, setIsLoading] = useState(false);
-  const [showPassword, setShowPassword] = useState(false);
+  const [showToken, setShowToken] = useState(false);
+
+  // Navigate to main screen if already authenticated
+  React.useEffect(() => {
+    if (isAuthenticated) {
+      navigation.navigate('Main');
+    }
+  }, [isAuthenticated, navigation]);
+
+  // Clear error when component mounts
+  React.useEffect(() => {
+    dispatch(clearError());
+  }, [dispatch]);
 
   const validateForm = (): boolean => {
     try {
@@ -46,16 +63,33 @@ export default function LoginScreen() {
   const handleLogin = async () => {
     if (!validateForm()) return;
 
-    setIsLoading(true);
     try {
-      await new Promise(resolve => setTimeout(() => resolve(null), 2000));
-      Alert.alert('Success', 'Login successful!', [
-        {text: 'OK', onPress: () => navigation.navigate('Main')},
-      ]);
+      await dispatch(loginAsync(formData)).unwrap();
+      // Navigation will happen automatically via useEffect when isAuthenticated becomes true
     } catch (error) {
-      Alert.alert('Error', 'Login failed. Please try again.');
-    } finally {
-      setIsLoading(false);
+      // Error is handled by the Redux slice and displayed in the UI
+      console.error('Login failed:', error);
+    }
+  };
+
+  const handleTestConnection = async () => {
+    if (!formData.server_url || !formData.api_token) {
+      Alert.alert('Error', 'Please enter both server URL and API token first');
+      return;
+    }
+
+    try {
+      // Initialize the API service temporarily for testing
+      coolifyApi.initialize(formData);
+      const result = await coolifyApi.testConnection();
+
+      Alert.alert(
+        result.success ? 'Connection Test Successful' : 'Connection Test Failed',
+        JSON.stringify(result.details, null, 2),
+        [{ text: 'OK' }]
+      );
+    } catch (error: any) {
+      Alert.alert('Connection Test Failed', error.message || 'Unknown error');
     }
   };
 
@@ -71,39 +105,39 @@ export default function LoginScreen() {
       <View className="flex-1 justify-center">
         <View className="mb-8">
           <Text className="text-3xl font-sans-bold text-foreground text-center mb-2">
-            Welcome Back
+            Connect to Coolify
           </Text>
           <Text className="text-base font-sans-regular text-neutrals100 text-center">
-            Sign in to your account
+            Enter your Coolify server details and API token
           </Text>
         </View>
 
         <View className="gap-4 mb-6">
           <AppInput
-            label="Email"
-            placeholder="Enter your email"
-            value={formData.email}
-            onChangeText={value => updateFormData('email', value)}
-            errorText={errors.email}
-            keyboardType="email-address"
+            label="Server URL"
+            placeholder="https://your-coolify-server.com"
+            value={formData.server_url}
+            onChangeText={value => updateFormData('server_url', value)}
+            errorText={errors.server_url}
+            keyboardType="url"
             autoCapitalize="none"
-            autoComplete="email"
-            leftIcon={<Icon name="Mail" className="w-5 h-5 text-neutrals100"/>}
+            autoComplete="url"
+            leftIcon={<Icon name="Server" className="w-5 h-5 text-neutrals100"/>}
           />
 
           <AppInput
-            label="Password"
-            placeholder="Enter your password"
-            value={formData.password}
-            onChangeText={value => updateFormData('password', value)}
-            errorText={errors.password}
-            secureTextEntry={!showPassword}
-            autoComplete="password"
-            leftIcon={<Icon name="Lock" className="w-5 h-5 text-neutrals100"/>}
+            label="API Token"
+            placeholder="Enter your Coolify API token"
+            value={formData.api_token}
+            onChangeText={value => updateFormData('api_token', value)}
+            errorText={errors.api_token}
+            secureTextEntry={!showToken}
+            autoCapitalize="none"
+            leftIcon={<Icon name="Key" className="w-5 h-5 text-neutrals100"/>}
             rightIcon={
-              <Pressable onPress={() => setShowPassword(!showPassword)}>
+              <Pressable onPress={() => setShowToken(!showToken)}>
                 <Icon
-                  name={showPassword ? 'EyeOff' : 'Eye'}
+                  name={showToken ? 'EyeOff' : 'Eye'}
                   className="w-5 h-5 text-neutrals100"
                 />
               </Pressable>
@@ -111,27 +145,40 @@ export default function LoginScreen() {
           />
         </View>
 
-        <Pressable className="mb-6">
-          <Text className="text-primary font-sans-medium text-right">
-            Forgot Password?
-          </Text>
-        </Pressable>
+        {error && (
+          <View className="mb-4 p-3 bg-red-500/10 border border-red-500/20 rounded-lg">
+            <Text className="text-red-400 text-sm font-sans-medium text-center">
+              {error}
+            </Text>
+          </View>
+        )}
 
         <AppButton
           variant="primary"
           onPress={handleLogin}
           disabled={isLoading}
-          className="mb-6">
-          {isLoading ? 'Signing In...' : 'Sign In'}
+          className="mb-3">
+          {isLoading ? 'Connecting...' : 'Connect to Coolify'}
         </AppButton>
 
-        <View className="flex-row justify-center items-center">
-          <Text className="text-neutrals100 font-sans-regular">
-            Don't have an account?{' '}
+        <AppButton
+          variant="outline"
+          onPress={handleTestConnection}
+          disabled={isLoading}
+          className="mb-6">
+          Test Connection
+        </AppButton>
+
+        <View className="bg-neutrals900 p-4 rounded-lg">
+          <Text className="text-neutrals100 font-sans-medium text-sm mb-2">
+            How to get your API token:
           </Text>
-          <Pressable onPress={() => navigation.navigate('Register')}>
-            <Text className="text-primary font-sans-medium">Sign Up</Text>
-          </Pressable>
+          <Text className="text-neutrals300 font-sans-regular text-xs leading-5">
+            1. Go to your Coolify dashboard{'\n'}
+            2. Navigate to Keys & Tokens → API tokens{'\n'}
+            3. Click "Create New Token"{'\n'}
+            4. Copy the generated token and paste it above
+          </Text>
         </View>
       </View>
     </AuthContainer>

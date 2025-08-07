@@ -5,6 +5,7 @@ import Icon from "@/components/ui/Icon.tsx";
 
 interface MenuListItem {
   title: string;
+  subtitle?: string;
   icon: () => JSX.Element;
   onPress?: () => void;
 }
@@ -20,7 +21,12 @@ export default function MenuList(props: MenuListProps) {
         <View className={'bg-neutrals900 w-16 h-16 rounded-full flex items-center justify-center'}>
           <item.icon />
         </View>
-        <Text className={'text-lg font-sans-regular text-foreground flex-1'}>{item.title}</Text>
+        <View className={'flex-1'}>
+          <Text className={'text-lg font-sans-regular text-foreground'}>{item.title}</Text>
+          {item.subtitle && (
+            <Text className={'text-sm font-sans-regular text-neutrals400'}>{item.subtitle}</Text>
+          )}
+        </View>
         <Icon
           name={'ChevronRight'}
           className={'text-neutrals600'}

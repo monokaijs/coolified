@@ -2,6 +2,12 @@ import { combineReducers, configureStore } from "@reduxjs/toolkit";
 import { persistStore, persistReducer } from 'redux-persist';
 import { MMKV } from 'react-native-mmkv';
 import appSlice from './slices/appSlice';
+import authSlice from './slices/authSlice';
+import projectsSlice from './slices/projectsSlice';
+import environmentsSlice from './slices/environmentsSlice';
+import serversSlice from './slices/serversSlice';
+import privateKeysSlice from './slices/privateKeysSlice';
+import resourcesSlice from './slices/resourcesSlice';
 import autoMergeLevel2 from 'redux-persist/lib/stateReconciler/autoMergeLevel2';
 
 // Create MMKV storage instance
@@ -26,12 +32,18 @@ const reduxStorage = {
 // Combine reducers
 const rootReducer = combineReducers({
   app: appSlice,
+  auth: authSlice,
+  projects: projectsSlice,
+  environments: environmentsSlice,
+  servers: serversSlice,
+  privateKeys: privateKeysSlice,
+  resources: resourcesSlice,
 });
 
 const persistedReducer = persistReducer({
   key: 'root',
   storage: reduxStorage,
-  whitelist: ['app'],
+  whitelist: ['app', 'auth', 'projects', 'environments', 'servers', 'privateKeys', 'resources'],
   stateReconciler: autoMergeLevel2 as any,
 }, rootReducer);
 

@@ -3,33 +3,46 @@ import {createNativeStackNavigator} from "@react-navigation/native-stack";
 import {RootStackParamList} from "./types";
 import MainTabNavigator from "./MainTabNavigator";
 import SettingsScreen from "@/screens/SettingsScreen";
-import ComponentsDemo from "@/screens/ComponentsDemo";
 import CustomScreenHeader from "@/navigation/components/ScreenHeader.tsx";
-
-// Component Demo Screens
-import AppButtonDemoScreen from "@/screens/demos/AppButtonDemoScreen";
-import AvatarDemoScreen from "@/screens/demos/AvatarDemoScreen";
-import BadgeDemoScreen from "@/screens/demos/BadgeDemoScreen";
-import ChipDemoScreen from "@/screens/demos/ChipDemoScreen";
-import CheckboxDemoScreen from "@/screens/demos/CheckboxDemoScreen";
-import ProgressBarDemoScreen from "@/screens/demos/ProgressBarDemoScreen";
-import SliderDemoScreen from "@/screens/demos/SliderDemoScreen";
-import SwitchDemoScreen from "@/screens/demos/SwitchDemoScreen";
-import SelectDemoScreen from "@/screens/demos/SelectDemoScreen";
-import AppTextDemoScreen from "@/screens/demos/AppTextDemoScreen";
+import {useAppSelector} from "@/store/hooks";
 
 // Auth Screens
 import LoginScreen from "@/screens/auth/LoginScreen";
-import RegisterScreen from "@/screens/auth/RegisterScreen";
+
+// Project Screens
+import CreateProjectScreen from "@/screens/CreateProjectScreen";
+import ProjectDetailScreen from "@/screens/ProjectDetailScreen";
+import ProjectAdvancedSettingsScreen from "@/screens/ProjectAdvancedSettingsScreen";
+
+// Environment Screens
+import ProjectEnvironmentsScreen from "@/screens/ProjectEnvironmentsScreen";
+import EnvironmentDetailScreen from "@/screens/EnvironmentDetailScreen";
+import EnvironmentResourcesScreen from "@/screens/EnvironmentResourcesScreen";
+
+// Server Screens
+import CreateServerScreen from "@/screens/CreateServerScreen";
+
+// Private Key Screens
+import PrivateKeysScreen from "@/screens/PrivateKeysScreen";
+import CreatePrivateKeyScreen from "@/screens/CreatePrivateKeyScreen";
+
+// Resource Screens
+import ResourceDetailScreen from "@/screens/ResourceDetailScreen";
+import ResourcesScreen from "@/screens/ResourcesScreen";
+import ProjectResourcesListScreen from "@/screens/ProjectResourcesListScreen";
+import ServersScreen from "@/screens/ServersScreen";
 
 const Stack = createNativeStackNavigator<RootStackParamList>();
 
 export default function RootStackNavigator() {
+  const {isAuthenticated} = useAppSelector(state => state.auth);
+
   return (
     <Stack.Navigator
       screenOptions={{
         header: (props) => <CustomScreenHeader {...props} />,
       }}
+      initialRouteName={isAuthenticated ? "Main" : "Login"}
     >
       <Stack.Screen
         name="Main"
@@ -46,94 +59,115 @@ export default function RootStackNavigator() {
         }}
       />
       <Stack.Screen
-        name="ComponentsDemo"
-        component={ComponentsDemo}
+        name="CreateProject"
+        component={CreateProjectScreen}
         options={{
-          title: "Components Demo",
+          title: "Create Project",
+          headerShown: false,
         }}
       />
       <Stack.Screen
-        name="AppButtonDemo"
-        component={AppButtonDemoScreen}
+        name="ProjectDetail"
+        component={ProjectDetailScreen}
         options={{
-          title: "Button Component",
+          title: "Project Details",
+          headerShown: false,
         }}
       />
       <Stack.Screen
-        name="AvatarDemo"
-        component={AvatarDemoScreen}
+        name="ProjectAdvancedSettings"
+        component={ProjectAdvancedSettingsScreen}
         options={{
-          title: "Avatar Component",
+          title: "Advanced Settings",
+          headerShown: false,
         }}
       />
       <Stack.Screen
-        name="BadgeDemo"
-        component={BadgeDemoScreen}
+        name="ProjectEnvironments"
+        component={ProjectEnvironmentsScreen}
         options={{
-          title: "Badge Component",
+          title: "Environments",
+          headerShown: false,
         }}
       />
       <Stack.Screen
-        name="ChipDemo"
-        component={ChipDemoScreen}
+        name="EnvironmentDetail"
+        component={EnvironmentDetailScreen}
         options={{
-          title: "Chip Component",
+          title: "Environment Details",
+          headerShown: false,
         }}
       />
       <Stack.Screen
-        name="CheckboxDemo"
-        component={CheckboxDemoScreen}
+        name="EnvironmentResources"
+        component={EnvironmentResourcesScreen}
         options={{
-          title: "Checkbox Component",
+          title: "Environment Resources",
+          headerShown: false,
         }}
       />
       <Stack.Screen
-        name="ProgressBarDemo"
-        component={ProgressBarDemoScreen}
+        name="CreateServer"
+        component={CreateServerScreen}
         options={{
-          title: "Progress Bar Component",
+          title: "Add Server",
+          headerShown: false,
         }}
       />
       <Stack.Screen
-        name="SliderDemo"
-        component={SliderDemoScreen}
+        name="PrivateKeys"
+        component={PrivateKeysScreen}
         options={{
-          title: "Slider Component",
+          title: "Private Keys",
+          headerShown: false,
         }}
       />
       <Stack.Screen
-        name="SwitchDemo"
-        component={SwitchDemoScreen}
+        name="CreatePrivateKey"
+        component={CreatePrivateKeyScreen}
         options={{
-          title: "Switch Component",
+          title: "Add Private Key",
+          headerShown: false,
         }}
       />
       <Stack.Screen
-        name="SelectDemo"
-        component={SelectDemoScreen}
+        name="ResourceDetail"
+        component={ResourceDetailScreen}
         options={{
-          title: "Select Component",
+          title: "Resource Details",
+          headerShown: false,
         }}
       />
       <Stack.Screen
-        name="AppTextDemo"
-        component={AppTextDemoScreen}
+        name="AllResources"
+        component={ResourcesScreen}
         options={{
-          title: "Typography",
+          title: "All Resources",
+          headerShown: false,
+        }}
+      />
+      <Stack.Screen
+        name="AllServers"
+        component={ServersScreen}
+        options={{
+          title: "Servers",
+          headerShown: false,
+        }}
+      />
+      <Stack.Screen
+        name="ProjectResourcesList"
+        component={ProjectResourcesListScreen}
+        options={{
+          title: "Project Resources",
+          headerShown: false,
         }}
       />
       <Stack.Screen
         name="Login"
         component={LoginScreen}
         options={{
-          title: "Login",
-        }}
-      />
-      <Stack.Screen
-        name="Register"
-        component={RegisterScreen}
-        options={{
-          title: "Register",
+          title: "Connect to Coolify",
+          headerShown: false,
         }}
       />
     </Stack.Navigator>

@@ -7,7 +7,7 @@ type IconProps = { name: IconName; className?: string }
 
 const Icon: React.FC<IconProps> = memo(({ name, className }) => {
   const CustomIcon = useMemo(() => {
-    const Icon = icons[name]
+    const Icon = icons[name] ?? icons['X'];
 
     return cssInterop(Icon, {
       className: {

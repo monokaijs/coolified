@@ -15,6 +15,8 @@ import InsetsHelper from "@/components/helpers/InsetsHelper.tsx";
 import {GestureHandlerRootView} from "react-native-gesture-handler";
 import {BottomSheetModalProvider} from "@gorhom/bottom-sheet";
 import {LanguageHelper} from "@/components/helpers/LanguageHelper.tsx";
+import AppInitializer from "@/components/AppInitializer";
+import ConnectionStatusBanner from "@/components/ConnectionStatusBanner";
 import '@/config/i18n.ts'
 
 
@@ -46,9 +48,12 @@ const AppContent: React.FC = () => {
         >
           <BottomSheetModalProvider>
             <SafeAreaProvider>
-              <InsetsHelper/>
-              <LanguageHelper/>
-              <RootStackNavigator/>
+              <AppInitializer>
+                <InsetsHelper/>
+                <LanguageHelper/>
+                <RootStackNavigator/>
+                <ConnectionStatusBanner/>
+              </AppInitializer>
             </SafeAreaProvider>
           </BottomSheetModalProvider>
         </NavigationContainer>
